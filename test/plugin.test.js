@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import manifest from '../package.json' with { type: 'json' }
 import { name, inject } from '../src/index.js'
 import { apply, buildWorker, injectIndex, registrationScript } from '../src/plugin.js'
 
@@ -72,7 +73,8 @@ test('serves the worker script with update-proof headers', () => {
   assert.match(res.headers['content-type'], /javascript/u)
   assert.match(res.headers['cache-control'], /no-store/u)
   assert.equal(res.headers['service-worker-allowed'], '/')
-  assert.match(res.body, /const VERSION = '0\.1\.0-[0-9a-f]{8}'/u)
+  const workerVersion = /const VERSION = '([^']+)-[0-9a-f]{8}'/u.exec(res.body)
+  assert.equal(workerVersion?.[1], manifest.version)
   assert.match(res.body, /const OFFLINE = 'true' === 'true'/u)
   assert.doesNotMatch(res.body, /__DSH_PWA_/u)
 })
