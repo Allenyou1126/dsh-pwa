@@ -130,6 +130,14 @@ test('bypasses the API, plugin bundles and WebSocket upgrades', () => {
   assert.equal(upgrade.responded, undefined)
 })
 
+for (const path of ['api', 'plugins']) {
+  test(`bypasses the /${path} route itself under a mount prefix`, () => {
+    const scope = load({ scope: 'https://dsh.example.com/ui/' })
+    const event = dispatch(scope, 'fetch', request(`https://dsh.example.com/ui/${path}?v=1`))
+    assert.equal(event.responded, undefined, 'the offline shell must not answer a DSH route')
+  })
+}
+
 test('caches the authenticated shell and serves it offline', async () => {
   let online = true
   const shell = response()

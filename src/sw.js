@@ -34,7 +34,7 @@ const SHELL_URL = new URL('./', self.registration.scope).href
  */
 const BYPASS = [
   'auth/',
-  'api/',
+  'api',
   'auth-api/',
   'connect',
   'pairing/',
@@ -44,7 +44,7 @@ const BYPASS = [
   'open-in-app/',
   'hooks/',
   'inspector/',
-  'plugins/',
+  'plugins',
   'ws',
   'dsh-pwa/',
 ]

@@ -1,10 +1,10 @@
 # dsh-pwa
 
-给 DeepSeek Harness 0.2.3-alpha.2 的 Web GUI 加一个 **OIDC 安全的 PWA 外壳**：Service Worker、离线兜底、安装为独立应用。
+给 DeepSeek Harness 的 Web GUI 加一个 **OIDC 安全的 PWA 外壳**：Service Worker、离线兜底、安装为独立应用。
 
-它只做一件事——注入并托管一个 Service Worker。**不覆盖** `/manifest.webmanifest`、`/icons/*` 或首页 HTML：这些 DSH 0.2.3 已经自带（manifest、192/512/maskable 图标、`apple-touch-icon`、`display: standalone`），重复实现只会把本来匿名可取的 manifest 换成一条需要登录的路由，反而让浏览器装不上。
+插件通过 `webServer.tapIndex` 向首页注入注册脚本，并在 `/sw.js` 匿名提供 Service Worker。清单 `/manifest.webmanifest`、192/512/maskable 图标、`apple-touch-icon` 和 `display: standalone` 仍由 DSH 提供，不需要额外注册路由。
 
-- 适用：DSH `0.2.3-alpha.2`，Web profile，`dsh-oidc`（或任何在 `webserver/request` 里处理 `/auth/*` 的登录插件），以及 TLS 反向代理。
+- 适用：DSH Web profile（`^0.2.3-alpha.2 || ^0.3.0-rc.1`），`dsh-oidc`（或任何在 `webserver/request` 里处理 `/auth/*` 的登录插件），以及 TLS 反向代理。
 - 不适用：Desktop 外壳、纯 token 启动 URL 的临时调试（仍可用，但 SW 只覆盖 Web GUI）。
 
 ## 它加什么
@@ -16,7 +16,7 @@
 | 离线兜底页 | 既没有网络也没有外壳时显示中文离线页 |
 | 自动更新 | Service Worker 脚本随插件版本与源码哈希变化；可选 `autoReload` 在更新接管后刷新一次 |
 
-它不碰的东西，正是最容易被缓存毁掉的：`/auth/*`、`/api/*`、`/plugins/*`、`/ws`、`/connect`、`/pairing/*`、`/oauth/*`、`/oauth2/*`、`/open-in-app/*`、`/hooks/*`、`/inspector/*`。
+`/api`、`/plugins` 及其子路径始终直通网络，离线时也不返回应用外壳。其他直通路径包括 `/auth/*`、`/ws`、`/connect`、`/pairing/*`、`/oauth/*`、`/oauth2/*`、`/open-in-app/*`、`/hooks/*`、`/inspector/*`。
 
 ## 安装
 
@@ -143,8 +143,7 @@ location = /ui { return 301 /ui/; }
 
 ```sh
 cd dsh-pwa
-node --check src/*.js
-node --test test/*.test.js   # 20 个用例：路由、注入、bypass、缓存判定、退出清理、前缀 scope
+npm run check
 ```
 
 测试用 `node:vm` 在假 `self`/`caches`/`fetch` 上运行真实的 `src/sw.js`，覆盖：
